@@ -1,0 +1,465 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  LoadingScreenTemp:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+      OnVisible: |+
+        =If(
+            varFirstOpen,
+            SetFocus(tagBox_1);
+            Set(varFirstOpen, false)
+        )
+    Children:
+      - Header_Load_1:
+          Control: CanvasComponent
+          ComponentName: Header_Load
+          Properties:
+            Height: =82
+            Width: =768
+      - Icon9_1:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            Icon: =Icon.ChevronLeft
+            OnSelect: |-
+              =Back();
+              Reset(tagBox_1);
+            X: =30
+            Y: =9
+      - Icon3_2:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            Icon: =Icon.Reload
+            OnSelect: |-
+              =Refresh(SNP_LoadExportSalesOrders);
+              Refresh(SNP_ItemMasters);
+            X: =689
+            Y: =9
+      - UserN_1:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Default: |-
+              ="User : " & Office365Users.MyProfileV2().displayName
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =54
+            HoverBorderColor: =RGBA(0, 18, 107, 1)
+            HoverFill: =RGBA(186, 202, 226, 1)
+            Size: =18
+            Width: =657
+            X: =15
+            Y: =101
+      - CompanyN_1:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Default: |-
+              =If(Office365Users.MyProfileV2().companyName = "Sonepar (Thailand) Limited","STH",
+                  Office365Users.MyProfileV2().companyName = "SONIC AUTOMATION LTD","SON","QT")
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =54
+            HoverBorderColor: =RGBA(0, 18, 107, 1)
+            HoverFill: =RGBA(186, 202, 226, 1)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =18
+            Width: =63
+            X: =689
+            Y: =101
+      - Label4_1:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(250, 155, 112, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =61
+            Size: =27
+            Text: ="Scan Tag"
+            Width: =286
+            X: =15
+            Y: =155
+      - tagBox_1:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Default: =""
+            Font: =Font.'Open Sans'
+            Height: =82
+            HoverBorderColor: =RGBA(0, 18, 107, 1)
+            HoverFill: =RGBA(186, 202, 226, 1)
+            OnChange: =If(LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox_1.Text ,loadingCheck) = 1,Notify("Tag นี้ถูก Check Load ไปแล้ว",NotificationType.Information))
+            Size: =33
+            Width: =657
+            X: =15
+            Y: =216
+      - Icon1_1:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(0, 18, 107, 1)
+            Height: =65
+            Icon: =Icon.Erase
+            OnSelect: |-
+              =Reset(tagBox_1);
+              SetFocus(tagBox_1);
+            Width: =63
+            X: =689
+            Y: =224
+      - Label5_1:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =RGBA(102, 182, 227, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =59
+            Size: =30
+            Text: |-
+              ="Load Export No : " & LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox_1.Text,LoadExportNo)
+            Width: =768
+            Y: =308
+      - Gallery1_1:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            BorderThickness: =1
+            Height: =676
+            Items: |+
+              =If(
+                  IsBlank(tagBox_1.Text),
+                  Filter(SNP_LoadExportSalesOrders, LoadExportNo = Blank()),
+                  Filter(
+                      SNP_LoadExportSalesOrders,
+                      pickingTag = tagBox_1.Text //&& checkedPick <> 1
+                  )
+              )
+            TemplateFill: |-
+              =If(ThisItem.LineNumber = Gallery1_1.Selected.LineNumber,
+              RGBA(250, 255, 103, 0.8),RGBA(0, 0, 0, 0))
+            TemplateSize: =135
+            Width: =768
+            Y: =516
+          Children:
+            - Rectangle1_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(0, 18, 107, 1)
+                  Height: =Parent.TemplateHeight - Separator1_1.Height
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+            - Title1_5:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Bold
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  Overflow: =Overflow.Scroll
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: |-
+                    ="MPN: " & ThisItem.MPN
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =429
+                  X: =77
+                  Y: =9
+            - Title1_6:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Bold
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: |-
+                    ="QTY: " & ThisItem.Quantity
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =201
+                  X: =506
+                  Y: =9
+            - chkValidate_1:
+                Control: Classic/CheckBox@2.1.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  CheckboxBorderColor: =RGBA(0, 18, 107, 1)
+                  CheckboxSize: =50
+                  CheckmarkFill: =RGBA(0, 0, 0, 1)
+                  Default: |+
+                    =LookUp(
+                        SNP_LoadExportSalesOrders,
+                        LoadExportNo = ThisItem.LoadExportNo && LineNumber = ThisItem.LineNumber,
+                        loadingCheck
+                    )
+                  Font: =Font.'Open Sans'
+                  Height: =40
+                  HoverColor: =RGBA(0, 18, 107, 1)
+                  OnCheck: |+
+                    =
+                  OnSelect: =
+                  OnUncheck: =
+                  Size: =18
+                  Text: =
+                  Width: =44
+                  X: =14
+                  Y: =35
+            - Title1_7:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: |-
+                    ="Brand: " & LookUp(SNP_ItemMasters,ItemID = itemIDSearch_1.Text,BrandID)
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =429
+                  X: =77
+                  Y: =45
+            - Title1_8:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =18
+                  Text: |-
+                    ="Line No: " & ThisItem.LineNumber
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =201
+                  X: =506
+                  Y: =50
+            - Label8_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =33
+                  OnSelect: =Select(Parent)
+                  Size: =12
+                  Text: ="Checked"
+                  Width: =77
+                  Y: =75
+            - Title1_9:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  Overflow: =Overflow.Scroll
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: |-
+                    ="Name: " & LookUp(SNP_ItemMasters,ItemID = itemIDSearch_1.Text,ProductName)
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =642
+                  X: =77
+                  Y: =87
+            - itemIDSearch_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: =ThisItem.ItemID
+                  VerticalAlign: =VerticalAlign.Top
+                  Visible: =false
+                  Width: =115
+                  X: =622
+                  Y: =91
+            - Separator1_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(237, 237, 237, 1)
+                  Height: =4
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height
+      - updateBT_1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorFade(Self.Fill, -15%)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =RGBA(56, 96, 178, 1)
+            Font: =Font.'Open Sans'
+            Height: =83
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+            OnSelect: |+
+              =If(CountRows(Filter(Gallery1_1.AllItems, !chkValidate_1.Value))=0,
+              //Yes
+
+              ClearCollect(
+                  colFilteredItems,
+                  Filter(
+                      SNP_LoadExportSalesOrders,
+                      LoadExportNo = Gallery1_1.Selected.LoadExportNo
+                  )
+              );
+                  ForAll(
+                  colFilteredItems As item,
+                  Patch(
+                      SNP_LoadExportSalesOrders,
+                      item,
+                      {
+                          loadingCheck: 1,
+                          StatusApp:"Loaded",
+                          pickingTag:""
+                      }
+                  )
+              );
+              Reset(tagBox_1);
+              SetFocus(tagBox_1);
+              ,
+              //No
+              Notify(    
+                          "Line ที่ยังไม่ได้ Check: " & 
+                      Concat(Filter(Gallery1_1.AllItems, !chkValidate.Value), "Line " & LineNumber & " "),
+                      NotificationType.Error)
+              )
+
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Fill
+            PressedFill: =Self.Color
+            Size: =30
+            Text: ="Update"
+            Width: =266
+            X: =251
+            Y: =1206
+      - Label6_1:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =RGBA(152, 208, 70, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =62
+            Size: =25
+            Text: =CountRows(Gallery1_1.AllItems) & " Row(s)"
+            Width: =768
+            Y: =1304
+      - Label5_5:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =61
+            Size: =24
+            Text: |-
+              ="Route : " & LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox_1.Text,DestinationCode)
+            Width: =372
+            Y: =367
+      - Label5_6:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =61
+            Size: =24
+            Text: |-
+              ="Round : " & If(LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox_1.Text,round) = "Morning","รอบเช้า","Afternoon","รอบบ่าย","")
+            Width: =396
+            X: =372
+            Y: =367
+      - Label5_7:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            Size: =24
+            Text: |-
+              ="Driver : " & LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox_1.Text,driver)
+            Width: =768
+            Y: =428
+      - Label5_8:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            Size: =24
+            Text: |-
+              ="Invoice Number : " & LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox_1.Text,InvoiceNumber)
+            Width: =768
+            Y: =472
