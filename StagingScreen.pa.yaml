@@ -1,11 +1,3 @@
-# ************************************************************************************************
-# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
-# Use the maker portal to create and edit your Power Apps.
-# 
-# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
-# 
-# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
-# ************************************************************************************************
 Screens:
   StagingScreen:
     Properties:
@@ -29,7 +21,7 @@ Screens:
           Properties:
             BorderColor: =RGBA(0, 18, 107, 1)
             BorderThickness: =1
-            Height: =682
+            Height: =656
             Items: |+
               =If(
                   IsBlank(tagBox.Text),
@@ -55,7 +47,7 @@ Screens:
               RGBA(250, 255, 103, 0.8),RGBA(0, 0, 0, 0))
             TemplateSize: =135
             Width: =768
-            Y: =518
+            Y: =558
           Children:
             - itemIDSearch:
                 Control: Label@2.5.1
@@ -284,7 +276,11 @@ Screens:
             HintText: ="Scan Tag"
             HoverBorderColor: =RGBA(0, 18, 107, 1)
             HoverFill: =RGBA(186, 202, 226, 1)
-            OnChange: =If(LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox.Text ,checkedPick) = 1,Notify("Tag นี้ถูก Staging Check ไปแล้ว",NotificationType.Information))
+            OnChange: |-
+              =If(LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox.Text ,checkedPick) = 1,Notify("Tag นี้ถูก Staging Check ไปแล้ว",NotificationType.Information));
+
+
+              UpdateContext({varStartTime: Now()})
             Size: =33
             Width: =657
             X: =15
@@ -926,12 +922,12 @@ Screens:
             OnSelect: |+
               =If(CountRows(Filter(Gallery1.AllItems, !chkValidate.Value))=0,
               //Yes
-
+              UpdateContext({varEndTime: Now()});
               ClearCollect(
                   colFilteredItems,
                   Filter(
                       SNP_LoadExportSalesOrders,
-                      LoadExportNo = Gallery1.Selected.LoadExportNo
+                      LoadExportNo = Gallery1.Selected.LoadExportNo && Company = "dep"
                   )
               );
                   ForAll(
@@ -942,12 +938,15 @@ Screens:
                       {
                           checkedPick: 1,
                           StatusApp:"Staged",
-                          stage_user: User().FullName
+                          stage_user: User().FullName,
+                          stageDurationStart: Text(varStartTime, "dd/mm/yy HH:mm:ss"),
+                          stageDurationEnd: Text(varEndTime, "dd/mm/yy HH:mm:ss")
                       }
                   )
               );
 
               Reset(tagBox);
+              UpdateContext({varStartTime: Blank(), varEndTime: Blank()});
               SetFocus(tagBox);
               ,
               //No
@@ -964,7 +963,7 @@ Screens:
             Text: ="Update"
             Width: =241
             X: =263
-            Y: =1217
+            Y: =1232
       - Icon3_1:
           Control: Classic/Icon@2.5.0
           Properties:
@@ -1118,3 +1117,17 @@ Screens:
               ="Invoice No : " & LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox.Text,InvoiceNumber)
             Width: =768
             Y: =472
+      - Label5_32:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Size: =16
+            Text: |-
+              ="Picker : " & LookUp(SNP_LoadExportSalesOrders,pickingTag = tagBox.Text,pickerLoad)
+            Width: =768
+            Y: =518
